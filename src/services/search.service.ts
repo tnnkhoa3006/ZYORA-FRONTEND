@@ -93,7 +93,8 @@ class SearchService {
       }
 
       const response = await searchApiClient.get<any>(
-        `${API_ENDPOINTS.SEARCH.EXPAND}?${queryParams}`
+        `${API_ENDPOINTS.SEARCH.EXPAND}?${queryParams}`,
+        { timeout: 30000 } // increase timeout to 30s
       )
 
       if (response.success && response.data) {

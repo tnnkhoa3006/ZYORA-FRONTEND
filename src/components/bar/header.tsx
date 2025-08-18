@@ -8,12 +8,7 @@ import { useAuth } from "@/components/auth/auth-context"
 import { User, Shield } from "lucide-react"
 
 export function Header() {
-  const { user, logout, isLoading } = useAuth()
-
-  const handleLogout = async () => {
-    await logout()
-  }
-
+  const { user, isLoading } = useAuth()
   const isAdmin = user && user.roles && (user.roles.includes("admin") || user.roles.includes("ADMIN"))
 
   return (
