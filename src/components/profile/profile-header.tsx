@@ -1,6 +1,6 @@
 "use client"
 
-import { useAuth } from "@/components/auth/auth-context"
+import { useAuth } from "@/components/auth"
 import { AvatarUpload } from "./avatar-upload"
 import { Card, CardContent } from "@/components/ui/card"
 

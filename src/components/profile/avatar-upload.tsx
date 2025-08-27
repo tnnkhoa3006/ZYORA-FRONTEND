@@ -1,14 +1,26 @@
 "use client"
 
-import type React from "react"
+import React from "react"
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Camera, User } from "lucide-react"
+import Image from "next/image"
+import { useAuth } from "@/components/auth"
+import { authService } from "@/services"
 
 export function AvatarUpload() {
   const [avatar, setAvatar] = useState<string | null>(null)
   const [isUploading, setIsUploading] = useState(false)
+  const { token, fetchUserProfile } = useAuth()
+
+  // Initialize from current user profile when mounted
+  const { user } = useAuth()
+  React.useEffect(() => {
+    if (user?.avatar) {
+      setAvatar(user.avatar)
+    }
+  }, [user?.avatar])
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -20,10 +32,20 @@ export function AvatarUpload() {
     const previewUrl = URL.createObjectURL(file)
     setAvatar(previewUrl)
 
-    // TODO: Upload to server when API is ready
-    setTimeout(() => {
+    try {
+      if (!token) {
+        throw new Error("Bạn cần đăng nhập để tải ảnh")
+      }
+      const res = await authService.uploadUserAvatar(token, file)
+      if (!res.success) {
+        throw new Error(res.message || "Tải ảnh thất bại")
+      }
+      await fetchUserProfile()
+    } catch (e) {
+      console.error(e)
+    } finally {
       setIsUploading(false)
-    }, 1000)
+    }
   }
 
   return (
@@ -31,7 +53,24 @@ export function AvatarUpload() {
       <div className="w-32 h-32 rounded-full bg-gradient-to-br from-primary to-accent p-1 shadow-lg">
         <div className="w-full h-full rounded-full bg-card flex items-center justify-center overflow-hidden">
           {avatar ? (
-            <img src={avatar || "/placeholder.svg"} alt="Avatar" className="w-full h-full object-cover" />
+            avatar.startsWith("blob:") || avatar.startsWith("data:") ? (
+              // Preview local -> <img>
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={avatar}
+                alt="Avatar preview"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              // Ảnh từ server/CDN -> <Image>
+              <Image
+                src={avatar}
+                alt="Avatar"
+                width={128}
+                height={128}
+                className="w-full h-full object-cover"
+              />
+            )
           ) : (
             <User className="w-16 h-16 text-muted-foreground" />
           )}

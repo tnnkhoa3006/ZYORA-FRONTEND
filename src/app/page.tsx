@@ -1,8 +1,9 @@
 import { HeroSection } from "@/components/section/hero-section"
 import { SearchSection } from "@/components/section/search-section"
-import { FeaturedAnimals } from "@/components/animal/featured-animals"
+import { FeaturedAnimals } from "@/components/search"
 import { CategoriesSection } from "@/components/section/categories-section"
 import { Header } from "@/components/bar/header"
+import { FloatingAIButton } from "@/components/ai-chat/floating-ai-button"
 
 export default function HomePage() {
   return (
@@ -14,6 +15,9 @@ export default function HomePage() {
         <FeaturedAnimals />
         <CategoriesSection />
       </main>
+      
+      {/* Floating AI Chat Button */}
+      <FloatingAIButton />
     </div>
   )
 }

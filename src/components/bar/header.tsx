@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/logo/logo"
 import { ThemeToggle } from "@/components/toggle/theme-toggle"
 import { NavigationLink } from "@/components/link/navigation-link"
-import { useAuth } from "@/components/auth/auth-context"
+import { useAuth } from "@/components/auth"
 import { User, Shield } from "lucide-react"
 
 export function Header() {
@@ -54,7 +54,16 @@ export function Header() {
                 href="/profile"
                 className="flex items-center gap-2 text-sm hover:text-primary transition-colors"
               >
-                <User className="h-4 w-4 text-primary" />
+                {user.avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.avatar}
+                    alt="Avatar"
+                    className="h-8 w-8 rounded-full object-cover border border-primary"
+                  />
+                ) : (
+                  <User className="h-8 w-8 rounded-full bg-muted p-1 text-primary" />
+                )}
                 <span className="text-foreground font-medium">{user.username}</span>
               </NavigationLink>
             </div>

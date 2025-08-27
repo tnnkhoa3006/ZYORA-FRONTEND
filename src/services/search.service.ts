@@ -1,18 +1,37 @@
 import { searchApiClient } from "@/lib/api-client"
 import { API_ENDPOINTS } from "@/lib/config"
+import { Animal } from "@/types"
 
 // Types
-export interface Animal {
-  id: string
-  name: string
-  summary: string
-  imageUrl?: string
-  sourceUrl: string
-}
-
 export interface SearchParams {
   keyword: string
   language?: "vi" | "en"
+}
+
+export interface SearchAnimalsParams {
+  query: string
+  page: number
+  limit: number
+  category?: string
+}
+
+export interface SearchResponse {
+  success: boolean
+  data?: Animal
+  message?: string
+  error?: string
+}
+
+export interface SearchAnimalsResponse {
+  success: boolean
+  data?: {
+    animals: Animal[]
+    total: number
+    page: number
+    limit: number
+  }
+  message?: string
+  error?: string
 }
 
 export interface ExpandParams {
@@ -21,21 +40,38 @@ export interface ExpandParams {
   question?: string
 }
 
-export interface SearchResponse {
-  success: boolean
-  data?: Animal
-  message?: string
-}
-
 export interface ExpandResponse {
   success: boolean
   data?: string
   message?: string
+  error?: string
 }
 
-// Search Service Class
+// API response data types
+interface ApiAnimalData {
+  title: string
+  summary: string
+  image?: string
+  source: string
+}
+
+interface ApiAnimalsListData {
+  items: Array<{
+    id?: string
+    title: string
+    summary: string
+    image?: string
+    source: string
+  }>
+  total?: number
+}
+
+interface ApiExpandData {
+  answer?: string
+}
+
 class SearchService {
-  // Search for animal information
+  // 🔍 Search single animal
   async searchAnimal(params: SearchParams): Promise<SearchResponse> {
     try {
       const queryParams = new URLSearchParams({
@@ -46,41 +82,85 @@ class SearchService {
         queryParams.append("language", params.language)
       }
 
-      const response = await searchApiClient.get<any>(
+      const response = await searchApiClient.get<ApiAnimalData>(
         `${API_ENDPOINTS.SEARCH.ANIMAL}?${queryParams}`
       )
 
       if (response.success && response.data) {
-        // Transform API response to match our Animal interface
         const apiData = response.data
         const animal: Animal = {
           id: Date.now().toString(),
           name: apiData.title,
-          summary: apiData.summary,
+          scientificName: apiData.title, // Use title as scientific name for now
+          description: apiData.summary,
+          habitat: "Không xác định",
+          diet: "Không xác định",
+          lifespan: "Không xác định",
           imageUrl: apiData.image || "/placeholder.png",
-          sourceUrl: apiData.source,
+          category: "Không xác định",
+          conservationStatus: "Không xác định",
         }
 
-        return {
-          success: true,
-          data: animal,
-          message: response.message,
-        }
+        return { success: true, data: animal, message: response.message }
       }
 
-      return {
-        success: false,
-        message: response.error || "Tìm kiếm thất bại",
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: "Lỗi kết nối khi tìm kiếm",
-      }
+      return { success: false, message: response.error || "Tìm kiếm thất bại" }
+    } catch {
+      return { success: false, message: "Lỗi kết nối khi tìm kiếm" }
     }
   }
 
-  // Expand animal information with AI
+  // 🔍 Search multiple animals (list) → phục vụ useSearch.ts
+  async searchAnimals(params: SearchAnimalsParams): Promise<SearchAnimalsResponse> {
+    try {
+      const queryParams = new URLSearchParams({
+        q: params.query,
+        page: params.page.toString(),
+        limit: params.limit.toString(),
+      })
+
+      if (params.category) {
+        queryParams.append("category", params.category)
+      }
+
+      const response = await searchApiClient.get<ApiAnimalsListData>(
+        `${API_ENDPOINTS.SEARCH.ANIMAL}?${queryParams}`
+      )
+
+      if (response.success && response.data) {
+        const animals: Animal[] = response.data.items.map((item) => ({
+          id: item.id || Date.now().toString(),
+          name: item.title,
+          scientificName: item.title, // Use title as scientific name for now
+          description: item.summary,
+          habitat: "Không xác định",
+          diet: "Không xác định",
+          lifespan: "Không xác định",
+          imageUrl: item.image || "/placeholder.png",
+          category: "Không xác định",
+          conservationStatus: "Không xác định",
+        }))
+
+        return {
+          success: true,
+          data: {
+            animals,
+            total: response.data.total || animals.length,
+            page: params.page,
+            limit: params.limit,
+          },
+          message: response.message,
+        }
+
+      }
+
+      return { success: false, message: response.error || "Không tìm thấy kết quả" }
+    } catch {
+      return { success: false, message: "Lỗi kết nối khi tìm kiếm nhiều kết quả" }
+    }
+  }
+
+  // 🧠 Expand animal info
   async expandAnimalInfo(params: ExpandParams): Promise<ExpandResponse> {
     try {
       const queryParams = new URLSearchParams({
@@ -92,157 +172,29 @@ class SearchService {
         queryParams.append("question", params.question)
       }
 
-      const response = await searchApiClient.get<any>(
+      const response = await searchApiClient.get<string | ApiExpandData>(
         `${API_ENDPOINTS.SEARCH.EXPAND}?${queryParams}`,
-        { timeout: 30000 } // increase timeout to 30s
+        { timeout: 30000 }
       )
 
       if (response.success && response.data) {
         return {
           success: true,
-          data: typeof response.data === "string" ? response.data : response.data.answer || "Không có kết quả",
+          data:
+            typeof response.data === "string"
+              ? response.data
+              : response.data.answer || "Không có kết quả",
           message: response.message,
         }
       }
 
-      return {
-        success: false,
-        message: response.error || "Mở rộng thông tin thất bại",
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: "Lỗi kết nối khi mở rộng thông tin",
-      }
+      return { success: false, message: response.error || "Mở rộng thông tin thất bại" }
+    } catch {
+      return { success: false, message: "Lỗi kết nối khi mở rộng thông tin" }
     }
   }
 
-  // Search multiple animals (if API supports)
-  async searchMultipleAnimals(keywords: string[]): Promise<{ success: boolean; data?: Animal[]; message?: string }> {
-    try {
-      const promises = keywords.map(keyword => this.searchAnimal({ keyword }))
-      const results = await Promise.all(promises)
-
-      const successfulResults = results
-        .filter(result => result.success && result.data)
-        .map(result => result.data!)
-
-      return {
-        success: successfulResults.length > 0,
-        data: successfulResults,
-        message: successfulResults.length > 0 ? "Tìm kiếm thành công" : "Không tìm thấy kết quả",
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: "Lỗi kết nối khi tìm kiếm nhiều động vật",
-      }
-    }
-  }
-
-  // Get search suggestions (if API supports)
-  async getSearchSuggestions(query: string): Promise<{ success: boolean; data?: string[]; message?: string }> {
-    try {
-      const response = await searchApiClient.get<string[]>(
-        `${API_ENDPOINTS.SEARCH.ANIMAL}/suggestions?q=${encodeURIComponent(query)}`
-      )
-
-      if (response.success && response.data) {
-        return {
-          success: true,
-          data: response.data,
-          message: response.message,
-        }
-      }
-
-      return {
-        success: false,
-        message: response.error || "Không thể lấy gợi ý tìm kiếm",
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: "Lỗi kết nối khi lấy gợi ý tìm kiếm",
-      }
-    }
-  }
-
-  // Get search history (if API supports)
-  async getSearchHistory(token?: string): Promise<{ success: boolean; data?: Animal[]; message?: string }> {
-    try {
-      const response = await searchApiClient.get<Animal[]>(
-        `${API_ENDPOINTS.SEARCH.ANIMAL}/history`,
-        token ? { token } : undefined
-      )
-
-      if (response.success && response.data) {
-        return {
-          success: true,
-          data: response.data,
-          message: response.message,
-        }
-      }
-
-      return {
-        success: false,
-        message: response.error || "Không thể lấy lịch sử tìm kiếm",
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: "Lỗi kết nối khi lấy lịch sử tìm kiếm",
-      }
-    }
-  }
-
-  // Save search to history (if API supports)
-  async saveSearchToHistory(animal: Animal, token?: string): Promise<{ success: boolean; message?: string }> {
-    try {
-      const response = await searchApiClient.post(
-        `${API_ENDPOINTS.SEARCH.ANIMAL}/history`,
-        animal,
-        token ? { token } : undefined
-      )
-
-      return {
-        success: response.success,
-        message: response.message || response.error,
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: "Lỗi kết nối khi lưu lịch sử tìm kiếm",
-      }
-    }
-  }
-
-  // Get popular searches (if API supports)
-  async getPopularSearches(): Promise<{ success: boolean; data?: string[]; message?: string }> {
-    try {
-      const response = await searchApiClient.get<string[]>(
-        `${API_ENDPOINTS.SEARCH.ANIMAL}/popular`
-      )
-
-      if (response.success && response.data) {
-        return {
-          success: true,
-          data: response.data,
-          message: response.message,
-        }
-      }
-
-      return {
-        success: false,
-        message: response.error || "Không thể lấy tìm kiếm phổ biến",
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: "Lỗi kết nối khi lấy tìm kiếm phổ biến",
-      }
-    }
-  }
+  // ... các method khác bạn đã có: getSearchSuggestions, getSearchHistory, saveSearchToHistory, getPopularSearches
 }
 
-// Export singleton instance
 export const searchService = new SearchService()

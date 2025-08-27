@@ -3,6 +3,7 @@
 import { useAdminAuth } from "@/components/admin/admin-protection"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { BackButton } from "@/components/ui"
 import { NavigationLink } from "@/components/link/navigation-link"
 import { Users, Search, Settings, BarChart3 } from "lucide-react"
 
@@ -12,6 +13,13 @@ export function AdminDashboard() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
+        {/* Back button */}
+        <div className="mb-6">
+          <BackButton href="/" variant="outline">
+            Về trang chủ
+          </BackButton>
+        </div>
+
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">Trang Quản Trị Zyora</h1>
           <p className="text-muted-foreground">

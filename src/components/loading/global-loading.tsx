@@ -1,11 +1,7 @@
 "use client"
 
 import { useLoading } from "@/components/providers/loading-provider"
-import { FloatingLeaves } from "./floating-leaves"
-import { PawPrintTrail } from "./paw-print-trail"
 import { AnimalSpinner } from "./animal-spinner"
-import { ProgressBar } from "./progress-bar"
-import { BackgroundSilhouettes } from "./background-silhouettes"
 
 export function GlobalLoading() {
   const { isLoading } = useLoading()
@@ -15,10 +11,6 @@ export function GlobalLoading() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
       <div className="relative w-full h-full overflow-hidden">
-        <BackgroundSilhouettes />
-        <FloatingLeaves />
-        <PawPrintTrail />
-
         <div className="absolute inset-0 flex flex-col items-center justify-center space-y-8">
           <AnimalSpinner />
 
@@ -28,8 +20,6 @@ export function GlobalLoading() {
               Chúng tôi đang chuẩn bị những thông tin thú vị về động vật cho bạn
             </p>
           </div>
-
-          <ProgressBar />
         </div>
       </div>
     </div>

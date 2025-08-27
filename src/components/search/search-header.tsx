@@ -49,7 +49,7 @@ export function SearchHeader() {
               variant="outline"
               size="sm"
               onClick={toggleLanguage}
-              className="flex items-center gap-2 rounded-full bg-transparent"
+              className="flex items-center gap-2 rounded-full bg-transparent hover:bg-muted transition-colors"
             >
               <Globe className="w-4 h-4" />
               <span className="font-medium">{language.toUpperCase()}</span>

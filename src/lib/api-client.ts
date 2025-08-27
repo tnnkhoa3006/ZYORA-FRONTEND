@@ -1,7 +1,8 @@
 import { API_CONFIG, ERROR_MESSAGES } from "./config"
+import { tokenManager } from "./token-manager"
 
 // Types
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean
   data?: T
   message?: string
@@ -11,7 +12,7 @@ export interface ApiResponse<T = any> {
 export interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
   headers?: Record<string, string>
-  body?: any
+  body?: unknown
   timeout?: number
   token?: string
 }
@@ -57,7 +58,13 @@ class ApiClient {
 
     // Add body if provided
     if (body && method !== "GET") {
-      requestConfig.body = JSON.stringify(body)
+      if (typeof FormData !== "undefined" && body instanceof FormData) {
+        // Let the browser set multipart boundary; remove JSON header
+        delete requestHeaders["Content-Type"]
+        requestConfig.body = body as unknown as BodyInit
+      } else {
+        requestConfig.body = JSON.stringify(body)
+      }
     }
 
     try {
@@ -75,6 +82,29 @@ class ApiClient {
 
       // Handle different response statuses
       if (response.status === 401) {
+        // Try to refresh token if we have one
+        if (token) {
+          const newToken = await tokenManager.refreshAccessToken()
+          if (newToken) {
+            // Retry the request with new token
+            requestHeaders.Authorization = `Bearer ${newToken}`
+            const retryResponse = await fetch(`${this.baseURL}${endpoint}`, {
+              ...requestConfig,
+              headers: requestHeaders,
+              signal: controller.signal,
+            })
+            
+            if (retryResponse.ok) {
+              const retryData = await retryResponse.json()
+              return {
+                success: true,
+                data: retryData,
+                message: retryData.message,
+              }
+            }
+          }
+        }
+        
         return {
           success: false,
           error: ERROR_MESSAGES.UNAUTHORIZED,
@@ -117,25 +147,32 @@ class ApiClient {
           error: data.message || ERROR_MESSAGES.VALIDATION_ERROR,
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Handle different types of errors
-      if (error.name === "AbortError") {
-        return {
-          success: false,
-          error: ERROR_MESSAGES.TIMEOUT_ERROR,
+      if (error instanceof Error) {
+        if (error.name === "AbortError") {
+          return {
+            success: false,
+            error: ERROR_MESSAGES.TIMEOUT_ERROR,
+          }
         }
-      }
 
-      if (error.name === "TypeError" && error.message.includes("fetch")) {
+        if (error.name === "TypeError" && error.message.includes("fetch")) {
+          return {
+            success: false,
+            error: ERROR_MESSAGES.NETWORK_ERROR,
+          }
+        }
+
         return {
           success: false,
-          error: ERROR_MESSAGES.NETWORK_ERROR,
+          error: `Lỗi kết nối: ${error.message}`,
         }
       }
 
       return {
         success: false,
-        error: `Lỗi kết nối: ${error.message}`,
+        error: "Lỗi kết nối không xác định",
       }
     }
   }
@@ -146,17 +183,17 @@ class ApiClient {
   }
 
   // POST request
-  async post<T>(endpoint: string, body?: any, options?: Omit<RequestOptions, "method">): Promise<ApiResponse<T>> {
+  async post<T>(endpoint: string, body?: unknown, options?: Omit<RequestOptions, "method">): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, { ...options, method: "POST", body })
   }
 
   // PUT request
-  async put<T>(endpoint: string, body?: any, options?: Omit<RequestOptions, "method">): Promise<ApiResponse<T>> {
+  async put<T>(endpoint: string, body?: unknown, options?: Omit<RequestOptions, "method">): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, { ...options, method: "PUT", body })
   }
 
   // PATCH request
-  async patch<T>(endpoint: string, body?: any, options?: Omit<RequestOptions, "method">): Promise<ApiResponse<T>> {
+  async patch<T>(endpoint: string, body?: unknown, options?: Omit<RequestOptions, "method">): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, { ...options, method: "PATCH", body })
   }
 

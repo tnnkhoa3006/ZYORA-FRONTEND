@@ -22,6 +22,7 @@ export const API_ENDPOINTS = {
     LOGIN: "/auth/login",
     REGISTER: "/auth/register", 
     LOGOUT: "/auth/logout",
+    REFRESH: "/auth/refresh",
   },
   
   // User endpoints
@@ -29,6 +30,7 @@ export const API_ENDPOINTS = {
     ME: "/users/me",
     ALL: "/users",
     BY_ID: (id: string) => `/users/${id}`,
+    AVATAR_ME: "/users/me/avatar",
   },
   
   // Search endpoints

@@ -3,6 +3,7 @@
 import type React from "react"
 import { createContext, useContext, useState, useEffect } from "react"
 import { authService, type User } from "@/services"
+import { tokenManager } from "@/lib/token-manager"
 
 interface AuthContextType {
   user: User | null
@@ -13,6 +14,7 @@ interface AuthContextType {
   fetchUserProfile: () => Promise<void>
   updateProfile: (userData: Partial<User>) => Promise<{ success: boolean; message?: string }>
   isLoading: boolean
+  refreshToken: () => Promise<string | null>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -24,7 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Check for existing token on mount
   useEffect(() => {
-    const savedToken = localStorage.getItem("auth_token")
+    const savedToken = tokenManager.getAccessToken()
     const savedUser = localStorage.getItem("auth_user")
 
     if (savedToken && savedUser) {
@@ -73,9 +75,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const response = await authService.login({ email, password })
 
-      if (response.success && response.accessToken) {
+      if (response.success && response.accessToken && response.refreshToken) {
+        // Store tokens using token manager
+        tokenManager.setTokens(response.accessToken, response.refreshToken, response.expiresIn)
         setToken(response.accessToken)
-        localStorage.setItem("auth_token", response.accessToken)
 
         // Fetch user profile
         const userResponse = await authService.getUserProfile(response.accessToken)
@@ -117,20 +120,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     try {
       if (token) {
-        await authService.logout(token)
+        const refreshToken = tokenManager.getRefreshToken()
+        await authService.logout(token, refreshToken || undefined)
       }
     } catch (error) {
       console.error("Logout error:", error)
     } finally {
       setUser(null)
       setToken(null)
-      localStorage.removeItem("auth_token")
+      tokenManager.clearTokens()
       localStorage.removeItem("auth_user")
     }
   }
 
+  const refreshToken = async (): Promise<string | null> => {
+    return await tokenManager.refreshAccessToken()
+  }
+
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, fetchUserProfile, updateProfile, isLoading }}>
+    <AuthContext.Provider value={{ user, token, login, register, logout, fetchUserProfile, updateProfile, isLoading, refreshToken }}>
       {children}
     </AuthContext.Provider>
   )

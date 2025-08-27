@@ -4,8 +4,8 @@ import { Geist } from "next/font/google"
 import { Manrope } from "next/font/google"
 import { ThemeProvider } from "@/components/providers/theme-provider"
 import { LoadingProvider } from "@/components/providers/loading-provider"
-import { GlobalLoading } from "@/components/loading/global-loading"
-import { AuthProvider } from "@/components/auth/auth-context"
+import { GlobalLoading } from "@/components/loading"
+import { AuthProvider, TokenRefreshProvider } from "@/components/auth"
 import "./globals.css"
 
 const geist = Geist({
@@ -36,10 +36,12 @@ export default function RootLayout({
       <body className="font-serif">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <AuthProvider>
-            <LoadingProvider>
-              <GlobalLoading />
-              {children}
-            </LoadingProvider>
+            <TokenRefreshProvider>
+              <LoadingProvider>
+                <GlobalLoading />
+                {children}
+              </LoadingProvider>
+            </TokenRefreshProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

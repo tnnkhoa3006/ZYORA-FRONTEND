@@ -2,12 +2,14 @@
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { useAuth } from "@/components/auth/auth-context"
+import { useAuth } from "@/components/auth"
 import { LogOut, AlertTriangle } from "lucide-react"
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 
 export function LogoutSection() {
   const { logout } = useAuth()
+  const router = useRouter()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   const handleLogout = async () => {
@@ -16,6 +18,7 @@ export function LogoutSection() {
       await logout()
     } finally {
       setIsLoggingOut(false)
+      router.push("/")
     }
   }
 
@@ -35,7 +38,7 @@ export function LogoutSection() {
           variant="destructive"
           onClick={handleLogout}
           disabled={isLoggingOut}
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 cursor-pointer"
         >
           <LogOut className="h-4 w-4" />
           {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}

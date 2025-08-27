@@ -2,16 +2,29 @@ import { Suspense } from "react"
 import { SearchHeader } from "@/components/search/search-header"
 import { SearchResults } from "@/components/search/search-results"
 import { SearchProvider } from "@/components/search/search-context"
+import { FloatingAIButton } from "@/components/ai-chat/floating-ai-button"
+import { PageWrapper } from "@/components/ui"
 
 function SearchContent() {
   return (
     <SearchProvider>
-      <div className="min-h-screen bg-background">
+      <PageWrapper 
+        showBackButton 
+        backButtonHref="/" 
+        backButtonText="Về trang chủ"
+        backButtonVariant="outline"
+        className="bg-background"
+      >
         <SearchHeader />
         <main className="container mx-auto px-4 py-8">
-          <SearchResults />
+          <div className="max-w-4xl mx-auto">
+            <SearchResults />
+          </div>
         </main>
-      </div>
+        
+        {/* Floating AI Chat Button */}
+        <FloatingAIButton />
+      </PageWrapper>
     </SearchProvider>
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimalCard } from "./animal-card"
-import { AnimalSpinner } from "@/components/loading/animal-spinner"
+import { AnimalSpinner } from "@/components/loading"
 import { useSearch } from "./search-context"
 
 export function SearchResults() {

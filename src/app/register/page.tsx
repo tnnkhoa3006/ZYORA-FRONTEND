@@ -1,8 +1,15 @@
-import { RegisterForm } from "@/components/form/register-form"
+import { RegisterForm } from "@/components/auth"
+import { PageWrapper } from "@/components/ui"
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-card to-secondary flex items-center justify-center p-4">
+    <PageWrapper 
+      showBackButton 
+      backButtonHref="/" 
+      backButtonText="Về trang chủ"
+      backButtonVariant="outline"
+      className="bg-gradient-to-br from-background via-card to-secondary"
+    >
       {/* Background decorative elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 left-10 w-32 h-32 bg-accent/10 rounded-full blur-xl animate-pulse"></div>
@@ -11,9 +18,11 @@ export default function RegisterPage() {
       </div>
 
       {/* Main register container */}
-      <div className="relative z-10 w-full max-w-md">
-        <RegisterForm />
+      <div className="flex items-center justify-center p-4">
+        <div className="relative z-10 w-full max-w-md">
+          <RegisterForm />
+        </div>
       </div>
-    </div>
+    </PageWrapper>
   )
 }

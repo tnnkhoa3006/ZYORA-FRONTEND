@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
 import { useSearchParams } from "next/navigation"
-import { searchService, type Animal } from "@/services"
+import { searchService } from "@/services"
+import { Animal } from "@/types"
 
 interface SearchContextType {
   animals: Animal[]
@@ -11,11 +12,11 @@ interface SearchContextType {
   language: "vi" | "en"
   searchQuery: string
   setLanguage: (lang: "vi" | "en") => void
-  setSearchQuery: (query: string) => void
+  setSearchQuery: (query: string) => Promise<void>
   performSearch: (query: string, lang: "vi" | "en") => Promise<void>
 }
 
-const SearchContext = createContext<SearchContextType | undefined>(undefined)
+export const SearchContext = createContext<SearchContextType | undefined>(undefined)
 
 export function SearchProvider({ children }: { children: ReactNode }) {
   const [animals, setAnimals] = useState<Animal[]>([])
@@ -59,6 +60,13 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const handleSetSearchQuery = async (query: string) => {
+    setSearchQuery(query)
+    if (query.trim()) {
+      await performSearch(query, language)
+    }
+  }
+
   return (
     <SearchContext.Provider
       value={{
@@ -68,7 +76,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         language,
         searchQuery,
         setLanguage,
-        setSearchQuery,
+        setSearchQuery: handleSetSearchQuery,
         performSearch,
       }}
     >

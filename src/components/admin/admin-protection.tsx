@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useAuth } from "@/components/auth/auth-context"
+import { useAuth } from "@/components/auth"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
 

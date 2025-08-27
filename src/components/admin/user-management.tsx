@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { BackButton } from "@/components/ui"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -17,7 +18,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { Search, Edit, Trash2, Users, Filter } from "lucide-react"
-import { useAuth } from "@/components/auth/auth-context"
+import { useAuth } from "@/components/auth"
 import { userService, type AdminUser } from "@/services"
 
 
@@ -162,6 +163,13 @@ export function UserManagement() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
+        {/* Back button */}
+        <div className="mb-6">
+          <BackButton href="/admin" variant="outline">
+            Về trang quản trị
+          </BackButton>
+        </div>
+
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">Quản lý người dùng</h1>
           <p className="text-muted-foreground">Quản lý tài khoản người dùng, phân quyền và trạng thái hoạt động.</p>
