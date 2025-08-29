@@ -41,8 +41,11 @@ export function AIChatPopup({ isOpen, onClose }: AIChatPopupProps) {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
-      <Card className="w-96 h-[500px] shadow-2xl border-2 border-primary/20 flex flex-col">
+    <div className="fixed bottom-4 right-4 z-50 
+                w-full max-w-md mx-auto
+                left-1/2 px-2 -translate-x-1/2 
+                sm:right-4 sm:left-auto sm:translate-x-0">
+      <Card className="w-full h-[500px] shadow-2xl border-2 border-primary/20 flex flex-col">
         <ChatHeader
           isMinimized={false}
           onMinimize={toggleMinimize}
